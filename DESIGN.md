@@ -5,14 +5,13 @@ An iPhone home/lock-screen widget that counts down to our next visit and shows a
 ## Architecture
 
 ```
-GitHub (public repo, raw URLs)
-  ├─ dist/carro.js ──fetch──> loader (Scriptable, her iPhone) ──runs──> widget
-  └─ data.json     ──fetch──────────────────────────────────────────────┘
+GitHub public repo:  dist/carro.js ──fetch──> loader (Scriptable, her iPhone) ──runs──> widget
+GitHub secret gist:  data.json     ──fetch──────────────────────────────────────────────┘
 ```
 
 - **Widget:** TypeScript in `src/`, bundled by esbuild into `dist/carro.js` (CommonJS, exports `run()`).
 - **Loader:** `loader/Carro.js`, installed once in [Scriptable](https://scriptable.app). Fetches the bundle, caches it, runs it. Code and data updates ship with `git push`.
-- **Data:** a single `data.json` hosted on GitHub. No server.
+- **Data:** a single `data.json` in a secret GitHub gist. Its raw URL (without the revision hash, so it serves the latest) is set in the loader on the phone and passed to `run({ dataUrl })`. The URL is the only secret: never commit it. `data.example.json` in the repo shows the format. No server.
 - **Scope:** iPhone only.
 
 ## Data format
@@ -51,11 +50,10 @@ GitHub (public repo, raw URLs)
 
 ```
 DESIGN.md
-data.json          # live data the widget reads
+data.example.json  # example data (real data lives in a secret gist)
 src/               # widget source (TypeScript)
 dist/carro.js      # built bundle, committed (the loader fetches it)
 loader/Carro.js    # installed on the phone
-assets/            # PNG images referenced by messages
 ```
 
 ## Development
@@ -66,5 +64,5 @@ assets/            # PNG images referenced by messages
 ## Install
 
 1. She installs Scriptable from the App Store.
-2. Add `loader/Carro.js` as a script in Scriptable.
+2. Add `loader/Carro.js` as a script in Scriptable and set `DATA_URL` to the gist's raw URL.
 3. Add a Scriptable widget to the home/lock screen and select the script.

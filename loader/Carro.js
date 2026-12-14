@@ -7,6 +7,12 @@
 
 const CODE_URL = "https://raw.githubusercontent.com/aTrueYety/carro/main/dist/carro.js";
 
+// Raw URL of the secret gist holding data.json, without the revision hash so it
+// always serves the latest version:
+//   https://gist.githubusercontent.com/<user>/<gist-id>/raw/data.json
+// Fill this in on the phone only. Never commit the real URL.
+const DATA_URL = "PASTE_SECRET_GIST_RAW_URL_HERE";
+
 const fm = FileManager.local();
 const dir = fm.joinPath(fm.documentsDirectory(), "carro");
 if (!fm.fileExists(dir)) fm.createDirectory(dir, true);
@@ -26,5 +32,5 @@ try {
 
 const module = { exports: {} };
 new Function("module", "exports", code)(module, module.exports);
-await module.exports.run();
+await module.exports.run({ dataUrl: DATA_URL });
 Script.complete();

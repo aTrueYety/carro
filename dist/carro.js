@@ -58,15 +58,6 @@ function todaysCard(data, now) {
   return { label: "Question of the day", text: questions[dayNumber(now) % questions.length] };
 }
 
-// src/config.ts
-var DATA_URL = "https://raw.githubusercontent.com/aTrueYety/carro/main/data.json";
-var COLORS = {
-  top: "#ff8fa3",
-  bottom: "#c9184a",
-  text: "#ffffff",
-  dim: "#ffe5ec"
-};
-
 // src/storage.ts
 var fm = FileManager.local();
 var dir = fm.joinPath(fm.documentsDirectory(), "carro");
@@ -77,9 +68,9 @@ function path(name) {
 
 // src/data.ts
 var CACHE = path("data.json");
-async function loadData() {
+async function loadData(dataUrl) {
   try {
-    const req = new Request(DATA_URL);
+    const req = new Request(dataUrl);
     req.timeoutInterval = 10;
     const data = await req.loadJSON();
     if (req.response.statusCode !== 200) throw new Error(`HTTP ${req.response.statusCode}`);
@@ -159,6 +150,14 @@ function buildAccessory(family, visit, now) {
   return w;
 }
 
+// src/config.ts
+var COLORS = {
+  top: "#ff8fa3",
+  bottom: "#c9184a",
+  text: "#ffffff",
+  dim: "#ffe5ec"
+};
+
 // src/render/style.ts
 function addStyledText(stack, str, font, color = COLORS.text) {
   const t = stack.addText(str);
@@ -235,11 +234,11 @@ function buildHome(family, visit, card, image, now) {
 }
 
 // src/main.ts
-async function build(family) {
+async function build(opts, family) {
   const now = /* @__PURE__ */ new Date();
   let data;
   try {
-    data = await loadData();
+    data = await loadData(opts.dataUrl);
   } catch {
     const w2 = new ListWidget();
     w2.addText("Couldn't load data \u2665");
@@ -257,20 +256,20 @@ async function build(family) {
   w.refreshAfterDate = nextRefresh(now);
   return w;
 }
-async function preview() {
+async function preview(opts) {
   const a = new Alert();
   a.title = "Preview";
   a.addAction("Small");
   a.addAction("Medium");
   a.addCancelAction("Cancel");
   const i = await a.presentSheet();
-  if (i === 0) await (await build("small")).presentSmall();
-  if (i === 1) await (await build("medium")).presentMedium();
+  if (i === 0) await (await build(opts, "small")).presentSmall();
+  if (i === 1) await (await build(opts, "medium")).presentMedium();
 }
-async function run() {
+async function run(opts) {
   if (config.runsInWidget) {
-    Script.setWidget(await build(config.widgetFamily ?? "medium"));
+    Script.setWidget(await build(opts, config.widgetFamily ?? "medium"));
   } else {
-    await preview();
+    await preview(opts);
   }
 }

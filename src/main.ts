@@ -5,11 +5,16 @@ import { buildAccessory } from "./render/accessory";
 import { buildHome } from "./render/home";
 import type { Data } from "./types";
 
-async function build(family: string): Promise<ListWidget> {
+export interface Options {
+  /** Raw URL of the data file (a secret gist); lives only in the loader on the phone. */
+  dataUrl: string;
+}
+
+async function build(opts: Options, family: string): Promise<ListWidget> {
   const now = new Date();
   let data: Data;
   try {
-    data = await loadData();
+    data = await loadData(opts.dataUrl);
   } catch {
     const w = new ListWidget();
     w.addText("Couldn't load data ♥");
@@ -30,22 +35,22 @@ async function build(family: string): Promise<ListWidget> {
   return w;
 }
 
-async function preview() {
+async function preview(opts: Options) {
   const a = new Alert();
   a.title = "Preview";
   a.addAction("Small");
   a.addAction("Medium");
   a.addCancelAction("Cancel");
   const i = await a.presentSheet();
-  if (i === 0) await (await build("small")).presentSmall();
-  if (i === 1) await (await build("medium")).presentMedium();
+  if (i === 0) await (await build(opts, "small")).presentSmall();
+  if (i === 1) await (await build(opts, "medium")).presentMedium();
 }
 
 /** Entry point, called by the loader. */
-export async function run(): Promise<void> {
+export async function run(opts: Options): Promise<void> {
   if (config.runsInWidget) {
-    Script.setWidget(await build(config.widgetFamily ?? "medium"));
+    Script.setWidget(await build(opts, config.widgetFamily ?? "medium"));
   } else {
-    await preview();
+    await preview(opts);
   }
 }

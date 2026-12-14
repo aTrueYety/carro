@@ -1,14 +1,13 @@
-import { DATA_URL } from "./config";
 import { parseDate } from "./dates";
 import { fm, path } from "./storage";
 import type { Data, Dated, Visit } from "./types";
 
 const CACHE = path("data.json");
 
-/** Fetches data.json, falling back to the last cached copy when offline. */
-export async function loadData(): Promise<Data> {
+/** Fetches the data file, falling back to the last cached copy when offline. */
+export async function loadData(dataUrl: string): Promise<Data> {
   try {
-    const req = new Request(DATA_URL);
+    const req = new Request(dataUrl);
     req.timeoutInterval = 10;
     const data = (await req.loadJSON()) as Data;
     if (req.response.statusCode !== 200) throw new Error(`HTTP ${req.response.statusCode}`);
