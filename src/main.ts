@@ -1,4 +1,5 @@
-import { currentMessage, loadData, loadImage, nextVisit } from "./data";
+import { todaysCard } from "./calendar";
+import { loadData, loadImage, nextVisit } from "./data";
 import { nextRefresh } from "./dates";
 import { buildAccessory } from "./render/accessory";
 import { buildHome } from "./render/home";
@@ -16,14 +17,14 @@ async function build(family: string): Promise<ListWidget> {
   }
 
   const visit = nextVisit(data, now);
-  const msg = currentMessage(data, now);
+  const card = todaysCard(data, now);
 
   let w: ListWidget;
   if (family.startsWith("accessory")) {
     w = buildAccessory(family, visit, now);
   } else {
-    const image = msg?.image && family !== "small" ? await loadImage(msg.image) : null;
-    w = buildHome(family, visit, msg, image, now);
+    const image = card?.image && family !== "small" ? await loadImage(card.image) : null;
+    w = buildHome(family, visit, card, image, now);
   }
   w.refreshAfterDate = nextRefresh(now);
   return w;

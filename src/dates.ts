@@ -20,3 +20,14 @@ export function nextRefresh(now: Date): Date {
   const midnight = startOfDay(now).getTime() + DAY;
   return new Date(Math.min(midnight, now.getTime() + 60 * 60 * 1000));
 }
+
+/** Local date as "YYYY-MM-DD". */
+export function dayKey(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** Days since 1970-01-01 in local time; stable for the whole day. */
+export function dayNumber(d: Date): number {
+  return calendarDaysBetween(new Date(1970, 0, 1), d);
+}

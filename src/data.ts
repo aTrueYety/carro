@@ -1,7 +1,7 @@
 import { DATA_URL } from "./config";
 import { parseDate } from "./dates";
 import { fm, path } from "./storage";
-import type { Data, Dated, Message, Visit } from "./types";
+import type { Data, Dated, Visit } from "./types";
 
 const CACHE = path("data.json");
 
@@ -38,11 +38,4 @@ export function nextVisit(data: Data, now: Date): Dated<Visit> | undefined {
     .map(v => ({ ...v, date: parseDate(v.start) }))
     .filter(v => v.date > now)
     .sort((a, b) => a.date.getTime() - b.date.getTime())[0];
-}
-
-export function currentMessage(data: Data, now: Date): Dated<Message> | undefined {
-  return (data.messages ?? [])
-    .map(m => ({ ...m, date: parseDate(m.showFrom) }))
-    .filter(m => m.date <= now)
-    .sort((a, b) => b.date.getTime() - a.date.getTime())[0];
 }

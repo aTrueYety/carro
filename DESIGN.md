@@ -1,6 +1,6 @@
 # Carro — Design
 
-An iPhone home/lock-screen widget that counts down to our next visit and shows messages I send her.
+An iPhone home/lock-screen widget that counts down to our next visit and shows a daily card (question of the day, or something I've planned for that date).
 
 ## Architecture
 
@@ -23,22 +23,27 @@ GitHub (public repo, raw URLs)
     { "title": "Bologna", "start": "2027-03-12T18:00:00+01:00", "tentative": false },
     { "title": "Easter", "start": "2027-04-01", "tentative": true }
   ],
-  "messages": [
-    { "showFrom": "2027-02-14", "text": "Happy Valentine's" },
-    { "showFrom": "2027-03-01", "image": "https://.../drawing.png" }
-  ]
+  "days": [
+    { "date": "2027-03-10", "label": "Plan reveal", "text": "Day 1: bring comfortable shoes." },
+    { "date": "2027-02-14", "label": "Happy Valentine's", "image": "https://.../drawing.png" }
+  ],
+  "questions": ["What's a small thing that made you happy this week?", "..."]
 }
 ```
 
 - Dates are ISO 8601; times include a timezone offset.
 - `tentative: true` → show approximate countdown (e.g. "~3 weeks") instead of exact.
-- A message is visible from `showFrom`; the latest visible message is shown.
-- Images are PNG (widgets cannot render SVG).
+
+## Daily card
+
+- If `days` has an entry for today's local date, it is shown (`label` defaults to "Today").
+- Otherwise the question of the day: `questions[daysSinceEpoch % questions.length]`, cycling in order.
+- Entries have `text` or `image`. Images are PNG (widgets cannot render SVG).
 
 ## Widget behaviour
 
 - Counts down to the next visit whose `start` is in the future; past visits are ignored.
-- Shows the visit title and the current message (text or image).
+- Shows the visit title and today's card.
 - Refreshes on iOS's widget schedule; caches the last fetched `data.json` for offline use.
 - Sizes: small, medium, and lock screen (accessory).
 

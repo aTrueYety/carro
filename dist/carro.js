@@ -24,15 +24,6 @@ __export(main_exports, {
 });
 module.exports = __toCommonJS(main_exports);
 
-// src/config.ts
-var DATA_URL = "https://raw.githubusercontent.com/aTrueYety/carro/main/data.json";
-var COLORS = {
-  top: "#ff8fa3",
-  bottom: "#c9184a",
-  text: "#ffffff",
-  dim: "#ffe5ec"
-};
-
 // src/dates.ts
 var DAY = 864e5;
 function parseDate(s) {
@@ -49,6 +40,32 @@ function nextRefresh(now) {
   const midnight = startOfDay(now).getTime() + DAY;
   return new Date(Math.min(midnight, now.getTime() + 60 * 60 * 1e3));
 }
+function dayKey(d) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+function dayNumber(d) {
+  return calendarDaysBetween(new Date(1970, 0, 1), d);
+}
+
+// src/calendar.ts
+function todaysCard(data, now) {
+  const key = dayKey(now);
+  const entry = (data.days ?? []).find((d) => d.date === key);
+  if (entry) return { label: entry.label ?? "Today", text: entry.text, image: entry.image };
+  const questions = data.questions ?? [];
+  if (questions.length === 0) return void 0;
+  return { label: "Question of the day", text: questions[dayNumber(now) % questions.length] };
+}
+
+// src/config.ts
+var DATA_URL = "https://raw.githubusercontent.com/aTrueYety/carro/main/data.json";
+var COLORS = {
+  top: "#ff8fa3",
+  bottom: "#c9184a",
+  text: "#ffffff",
+  dim: "#ffe5ec"
+};
 
 // src/storage.ts
 var fm = FileManager.local();
@@ -86,9 +103,6 @@ async function loadImage(url) {
 }
 function nextVisit(data, now) {
   return (data.visits ?? []).map((v) => ({ ...v, date: parseDate(v.start) })).filter((v) => v.date > now).sort((a, b) => a.date.getTime() - b.date.getTime())[0];
-}
-function currentMessage(data, now) {
-  return (data.messages ?? []).map((m) => ({ ...m, date: parseDate(m.showFrom) })).filter((m) => m.date <= now).sort((a, b) => b.date.getTime() - a.date.getTime())[0];
 }
 
 // src/countdown.ts
@@ -181,25 +195,27 @@ function addCountdown(stack, visit, now, bigSize) {
     addStyledText(stack, c.unit, Font.mediumRoundedSystemFont(14), COLORS.dim);
   }
 }
-function addMessage(stack, msg, image, size) {
+function addCard(stack, card, image, size) {
+  addStyledText(stack, card.label, Font.semiboldRoundedSystemFont(11), COLORS.dim).lineLimit = 1;
+  stack.addSpacer(4);
   if (image) {
     const i = stack.addImage(image);
     i.imageSize = new Size(size, size);
     i.cornerRadius = 12;
     i.applyFillingContentMode();
-  } else if (msg.text) {
-    addStyledText(stack, msg.text, Font.mediumRoundedSystemFont(15)).lineLimit = 5;
+  } else if (card.text) {
+    addStyledText(stack, card.text, Font.mediumRoundedSystemFont(15)).lineLimit = 5;
   }
 }
-function buildHome(family, visit, msg, image, now) {
+function buildHome(family, visit, card, image, now) {
   const w = new ListWidget();
   w.backgroundGradient = gradient();
   w.setPadding(14, 14, 14, 14);
   if (family === "small") {
     addCountdown(w, visit, now, 44);
-    if (msg?.text) {
+    if (card?.text) {
       w.addSpacer();
-      addStyledText(w, msg.text, Font.regularRoundedSystemFont(12), COLORS.dim).lineLimit = 2;
+      addStyledText(w, card.text, Font.regularRoundedSystemFont(12), COLORS.dim).lineLimit = 3;
     }
     return w;
   }
@@ -208,11 +224,11 @@ function buildHome(family, visit, msg, image, now) {
   const left = row.addStack();
   left.layoutVertically();
   addCountdown(left, visit, now, 56);
-  if (msg) {
+  if (card) {
     row.addSpacer(12);
     const right = row.addStack();
     right.layoutVertically();
-    addMessage(right, msg, image, 120);
+    addCard(right, card, image, 100);
   }
   row.addSpacer();
   return w;
@@ -230,13 +246,13 @@ async function build(family) {
     return w2;
   }
   const visit = nextVisit(data, now);
-  const msg = currentMessage(data, now);
+  const card = todaysCard(data, now);
   let w;
   if (family.startsWith("accessory")) {
     w = buildAccessory(family, visit, now);
   } else {
-    const image = msg?.image && family !== "small" ? await loadImage(msg.image) : null;
-    w = buildHome(family, visit, msg, image, now);
+    const image = card?.image && family !== "small" ? await loadImage(card.image) : null;
+    w = buildHome(family, visit, card, image, now);
   }
   w.refreshAfterDate = nextRefresh(now);
   return w;

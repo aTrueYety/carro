@@ -3,7 +3,41 @@
     { "title": "Bologna", "start": "2027-02-20T14:30:00+01:00", "tentative": false },
     { "title": "Easter", "start": "2027-03-28", "tentative": true }
   ],
-  "messages": [
-    { "showFrom": "2026-12-14", "text": "Counting the days ♥" }
+  "days": [
+    { "date": "2027-02-17", "label": "Plan reveal", "text": "Day 1: dinner somewhere with very good pasta. Come hungry." },
+    { "date": "2027-02-18", "label": "Plan reveal", "text": "Day 2: bring comfortable shoes." },
+    { "date": "2027-02-19", "label": "Plan reveal", "text": "Day 3: a surprise. That's all you get." }
+  ],
+  "questions": [
+    "What's a small thing that made you happy this week?",
+    "If we could teleport anywhere for one evening, where would we go?",
+    "What's a memory of us you think about more than I'd guess?",
+    "What's something you've never told me because it felt too silly?",
+    "What would your perfect lazy Sunday together look like?",
+    "Which food would you want to try in Italy first?",
+    "What's a habit of mine you secretly like?",
+    "If you could relive one day of your life, which would it be?",
+    "What's something you want to learn this year?",
+    "What did you think of me the first time we met?",
+    "What's a song that reminds you of a specific moment?",
+    "What's the best advice anyone has given you?",
+    "If we had a whole free week, what would we do?",
+    "What's a place from your childhood you'd like to show me?",
+    "What makes you feel most cared for?",
+    "What's a tiny tradition we should start?",
+    "What's the weirdest dream you remember?",
+    "What's something you're proud of that you rarely mention?",
+    "If you could have dinner with anyone, alive or not, who?",
+    "What do you miss most when we're apart?",
+    "What's a movie you could watch again and again?",
+    "Where do you see us in five years? Go wild.",
+    "What's one thing you'd change about your daily routine?",
+    "What's a smell that instantly brings back a memory?",
+    "What's the most spontaneous thing you've done?",
+    "What scares you a little, in a good way?",
+    "What's a compliment you still remember?",
+    "If our relationship had a theme song, what would it be?",
+    "What's something you want us to do the next time we meet?",
+    "What made you laugh the hardest recently?"
   ]
 }

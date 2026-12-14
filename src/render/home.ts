@@ -1,6 +1,6 @@
 import { COLORS } from "../config";
 import { countdown } from "../countdown";
-import type { Dated, Message, Visit } from "../types";
+import type { Card, Dated, Visit } from "../types";
 import { addStyledText as text, gradient } from "./style";
 
 function addCountdown(stack: ListWidget | WidgetStack, visit: Dated<Visit> | undefined, now: Date, bigSize: number) {
@@ -24,14 +24,16 @@ function addCountdown(stack: ListWidget | WidgetStack, visit: Dated<Visit> | und
   }
 }
 
-function addMessage(stack: WidgetStack, msg: Message, image: Image | null, size: number) {
+function addCard(stack: WidgetStack, card: Card, image: Image | null, size: number) {
+  text(stack, card.label, Font.semiboldRoundedSystemFont(11), COLORS.dim).lineLimit = 1;
+  stack.addSpacer(4);
   if (image) {
     const i = stack.addImage(image);
     i.imageSize = new Size(size, size);
     i.cornerRadius = 12;
     i.applyFillingContentMode();
-  } else if (msg.text) {
-    text(stack, msg.text, Font.mediumRoundedSystemFont(15)).lineLimit = 5;
+  } else if (card.text) {
+    text(stack, card.text, Font.mediumRoundedSystemFont(15)).lineLimit = 5;
   }
 }
 
@@ -39,7 +41,7 @@ function addMessage(stack: WidgetStack, msg: Message, image: Image | null, size:
 export function buildHome(
   family: string,
   visit: Dated<Visit> | undefined,
-  msg: Dated<Message> | undefined,
+  card: Card | undefined,
   image: Image | null,
   now: Date,
 ): ListWidget {
@@ -49,9 +51,9 @@ export function buildHome(
 
   if (family === "small") {
     addCountdown(w, visit, now, 44);
-    if (msg?.text) {
+    if (card?.text) {
       w.addSpacer();
-      text(w, msg.text, Font.regularRoundedSystemFont(12), COLORS.dim).lineLimit = 2;
+      text(w, card.text, Font.regularRoundedSystemFont(12), COLORS.dim).lineLimit = 3;
     }
     return w;
   }
@@ -61,11 +63,11 @@ export function buildHome(
   const left = row.addStack();
   left.layoutVertically();
   addCountdown(left, visit, now, 56);
-  if (msg) {
+  if (card) {
     row.addSpacer(12);
     const right = row.addStack();
     right.layoutVertically();
-    addMessage(right, msg, image, 120);
+    addCard(right, card, image, 100);
   }
   row.addSpacer();
   return w;
