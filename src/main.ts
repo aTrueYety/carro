@@ -17,7 +17,7 @@ async function build(opts: Options, family: string): Promise<ListWidget> {
     data = await loadData(opts.dataUrl);
   } catch {
     const w = new ListWidget();
-    w.addText("Couldn't load data ♥");
+    w.addText("Kunne ikke laste data ♥");
     return w;
   }
 
@@ -37,10 +37,10 @@ async function build(opts: Options, family: string): Promise<ListWidget> {
 
 async function preview(opts: Options) {
   const a = new Alert();
-  a.title = "Preview";
-  a.addAction("Small");
-  a.addAction("Medium");
-  a.addCancelAction("Cancel");
+  a.title = "Forhåndsvisning";
+  a.addAction("Liten");
+  a.addAction("Middels");
+  a.addCancelAction("Avbryt");
   const i = await a.presentSheet();
   if (i === 0) await (await build(opts, "small")).presentSmall();
   if (i === 1) await (await build(opts, "medium")).presentMedium();

@@ -9,7 +9,7 @@ export interface Visit {
 export interface DayEntry {
   /** "YYYY-MM-DD", local date. */
   date: string;
-  /** Small heading, e.g. "Plan reveal". */
+  /** Small heading, e.g. "Planen". */
   label?: string;
   text?: string;
   /** PNG URL. */

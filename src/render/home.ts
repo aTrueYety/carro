@@ -5,8 +5,8 @@ import { addStyledText as text, gradient } from "./style";
 
 function addCountdown(stack: ListWidget | WidgetStack, visit: Dated<Visit> | undefined, now: Date, bigSize: number) {
   if (!visit) {
-    text(stack, "Next visit", Font.boldRoundedSystemFont(bigSize * 0.45));
-    text(stack, "coming soon ♥", Font.mediumRoundedSystemFont(14), COLORS.dim);
+    text(stack, "Neste besøk", Font.boldRoundedSystemFont(bigSize * 0.45));
+    text(stack, "kommer snart ♥", Font.mediumRoundedSystemFont(14), COLORS.dim);
     return;
   }
   const c = countdown(visit, now);
@@ -17,7 +17,7 @@ function addCountdown(stack: ListWidget | WidgetStack, visit: Dated<Visit> | und
     t.font = Font.boldRoundedSystemFont(bigSize * 0.6);
     t.textColor = new Color(COLORS.text);
     t.minimumScaleFactor = 0.5;
-    text(stack, "today", Font.mediumRoundedSystemFont(14), COLORS.dim);
+    text(stack, "i dag", Font.mediumRoundedSystemFont(14), COLORS.dim);
   } else {
     text(stack, c.big, Font.boldRoundedSystemFont(bigSize)).lineLimit = 1;
     text(stack, c.unit, Font.mediumRoundedSystemFont(14), COLORS.dim);

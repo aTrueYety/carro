@@ -52,10 +52,10 @@ function dayNumber(d) {
 function todaysCard(data, now) {
   const key = dayKey(now);
   const entry = (data.days ?? []).find((d) => d.date === key);
-  if (entry) return { label: entry.label ?? "Today", text: entry.text, image: entry.image };
+  if (entry) return { label: entry.label ?? "I dag", text: entry.text, image: entry.image };
   const questions = data.questions ?? [];
   if (questions.length === 0) return void 0;
-  return { label: "Question of the day", text: questions[dayNumber(now) % questions.length] };
+  return { label: "Dagens sp\xF8rsm\xE5l", text: questions[dayNumber(now) % questions.length] };
 }
 
 // src/storage.ts
@@ -97,23 +97,23 @@ function nextVisit(data, now) {
 }
 
 // src/countdown.ts
-var plural = (n, word) => n === 1 ? word : `${word}s`;
+var plural = (n, one, many) => n === 1 ? one : many;
 function countdown(visit, now) {
   if (visit.tentative) {
     const d = (visit.date.getTime() - now.getTime()) / DAY;
     if (d < 14) {
       const n2 = Math.max(1, Math.round(d));
-      return { kind: "count", big: `~${n2}`, unit: plural(n2, "day") };
+      return { kind: "count", big: `~${n2}`, unit: plural(n2, "dag", "dager") };
     }
     if (d < 60) {
       const n2 = Math.round(d / 7);
-      return { kind: "count", big: `~${n2}`, unit: plural(n2, "week") };
+      return { kind: "count", big: `~${n2}`, unit: plural(n2, "uke", "uker") };
     }
     const n = Math.round(d / 30.4);
-    return { kind: "count", big: `~${n}`, unit: plural(n, "month") };
+    return { kind: "count", big: `~${n}`, unit: plural(n, "m\xE5ned", "m\xE5neder") };
   }
   const days = calendarDaysBetween(now, visit.date);
-  if (days >= 1) return { kind: "count", big: String(days), unit: plural(days, "day") };
+  if (days >= 1) return { kind: "count", big: String(days), unit: plural(days, "dag", "dager") };
   return { kind: "today" };
 }
 
@@ -121,9 +121,9 @@ function countdown(visit, now) {
 function buildAccessory(family, visit, now) {
   const w = new ListWidget();
   const c = visit ? countdown(visit, now) : void 0;
-  const label = !c ? "soon" : c.kind === "today" ? "today" : `${c.big} ${c.unit}`;
+  const label = !c ? "snart" : c.kind === "today" ? "i dag" : `${c.big} ${c.unit}`;
   if (family === "accessoryInline") {
-    w.addText(visit ? `\u2665 ${label} \xB7 ${visit.title}` : "\u2665 next visit soon");
+    w.addText(visit ? `\u2665 ${label} \xB7 ${visit.title}` : "\u2665 neste bes\xF8k snart");
     return w;
   }
   if (family === "accessoryCircular") {
@@ -133,12 +133,12 @@ function buildAccessory(family, visit, now) {
     top.font = Font.boldRoundedSystemFont(20);
     top.minimumScaleFactor = 0.5;
     top.centerAlignText();
-    const bottom = s.addText(!c ? "soon" : c.kind === "today" ? "today" : c.unit);
+    const bottom = s.addText(!c ? "snart" : c.kind === "today" ? "i dag" : c.unit);
     bottom.font = Font.mediumRoundedSystemFont(10);
     bottom.centerAlignText();
     return w;
   }
-  const title = w.addText(visit ? `\u2665 ${visit.title}` : "\u2665 Next visit");
+  const title = w.addText(visit ? `\u2665 ${visit.title}` : "\u2665 Neste bes\xF8k");
   title.font = Font.semiboldRoundedSystemFont(13);
   if (visit && c?.kind === "today") {
     const d = w.addDate(visit.date);
@@ -176,8 +176,8 @@ function gradient() {
 // src/render/home.ts
 function addCountdown(stack, visit, now, bigSize) {
   if (!visit) {
-    addStyledText(stack, "Next visit", Font.boldRoundedSystemFont(bigSize * 0.45));
-    addStyledText(stack, "coming soon \u2665", Font.mediumRoundedSystemFont(14), COLORS.dim);
+    addStyledText(stack, "Neste bes\xF8k", Font.boldRoundedSystemFont(bigSize * 0.45));
+    addStyledText(stack, "kommer snart \u2665", Font.mediumRoundedSystemFont(14), COLORS.dim);
     return;
   }
   const c = countdown(visit, now);
@@ -188,7 +188,7 @@ function addCountdown(stack, visit, now, bigSize) {
     t.font = Font.boldRoundedSystemFont(bigSize * 0.6);
     t.textColor = new Color(COLORS.text);
     t.minimumScaleFactor = 0.5;
-    addStyledText(stack, "today", Font.mediumRoundedSystemFont(14), COLORS.dim);
+    addStyledText(stack, "i dag", Font.mediumRoundedSystemFont(14), COLORS.dim);
   } else {
     addStyledText(stack, c.big, Font.boldRoundedSystemFont(bigSize)).lineLimit = 1;
     addStyledText(stack, c.unit, Font.mediumRoundedSystemFont(14), COLORS.dim);
@@ -241,7 +241,7 @@ async function build(opts, family) {
     data = await loadData(opts.dataUrl);
   } catch {
     const w2 = new ListWidget();
-    w2.addText("Couldn't load data \u2665");
+    w2.addText("Kunne ikke laste data \u2665");
     return w2;
   }
   const visit = nextVisit(data, now);
@@ -258,10 +258,10 @@ async function build(opts, family) {
 }
 async function preview(opts) {
   const a = new Alert();
-  a.title = "Preview";
-  a.addAction("Small");
-  a.addAction("Medium");
-  a.addCancelAction("Cancel");
+  a.title = "Forh\xE5ndsvisning";
+  a.addAction("Liten");
+  a.addAction("Middels");
+  a.addCancelAction("Avbryt");
   const i = await a.presentSheet();
   if (i === 0) await (await build(opts, "small")).presentSmall();
   if (i === 1) await (await build(opts, "medium")).presentMedium();

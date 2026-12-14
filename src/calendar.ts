@@ -5,9 +5,9 @@ import type { Card, Data } from "./types";
 export function todaysCard(data: Data, now: Date): Card | undefined {
   const key = dayKey(now);
   const entry = (data.days ?? []).find(d => d.date === key);
-  if (entry) return { label: entry.label ?? "Today", text: entry.text, image: entry.image };
+  if (entry) return { label: entry.label ?? "I dag", text: entry.text, image: entry.image };
 
   const questions = data.questions ?? [];
   if (questions.length === 0) return undefined;
-  return { label: "Question of the day", text: questions[dayNumber(now) % questions.length] };
+  return { label: "Dagens spørsmål", text: questions[dayNumber(now) % questions.length] };
 }
