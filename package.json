@@ -1,0 +1,14 @@
+{
+  "name": "carro",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --format=cjs --target=es2020 --outfile=dist/carro.js",
+    "typecheck": "tsc",
+    "check": "tsc && npm run build"
+  },
+  "devDependencies": {
+    "@types/scriptable-ios": "^1.7.9",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

@@ -5,11 +5,14 @@ An iPhone home/lock-screen widget that counts down to our next visit and shows m
 ## Architecture
 
 ```
-data.json (GitHub, raw URL)  ──fetch──>  Scriptable widget (her iPhone)
+GitHub (public repo, raw URLs)
+  ├─ dist/carro.js ──fetch──> loader (Scriptable, her iPhone) ──runs──> widget
+  └─ data.json     ──fetch──────────────────────────────────────────────┘
 ```
 
-- **Widget:** JavaScript script running in the [Scriptable](https://scriptable.app) iOS app.
-- **Data:** a single `data.json` hosted on GitHub. I update it by committing; no server.
+- **Widget:** TypeScript in `src/`, bundled by esbuild into `dist/carro.js` (CommonJS, exports `run()`).
+- **Loader:** `loader/Carro.js`, installed once in [Scriptable](https://scriptable.app). Fetches the bundle, caches it, runs it. Code and data updates ship with `git push`.
+- **Data:** a single `data.json` hosted on GitHub. No server.
 - **Scope:** iPhone only.
 
 ## Data format
@@ -43,13 +46,20 @@ data.json (GitHub, raw URL)  ──fetch──>  Scriptable widget (her iPhone)
 
 ```
 DESIGN.md
-data.json         # live data the widget reads
-widget/carro.js   # Scriptable script
-assets/           # PNG images referenced by messages
+data.json          # live data the widget reads
+src/               # widget source (TypeScript)
+dist/carro.js      # built bundle, committed (the loader fetches it)
+loader/Carro.js    # installed on the phone
+assets/            # PNG images referenced by messages
 ```
+
+## Development
+
+- `npm run check` — typecheck (`tsc`, Scriptable types from `@types/scriptable-ios`) and build.
+- Commit `dist/carro.js` with every source change.
 
 ## Install
 
 1. She installs Scriptable from the App Store.
-2. Add `carro.js` as a script in Scriptable.
+2. Add `loader/Carro.js` as a script in Scriptable.
 3. Add a Scriptable widget to the home/lock screen and select the script.
