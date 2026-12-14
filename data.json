@@ -1,0 +1,9 @@
+{
+  "visits": [
+    { "title": "Bologna", "start": "2027-02-20T14:30:00+01:00", "tentative": false },
+    { "title": "Easter", "start": "2027-03-28", "tentative": true }
+  ],
+  "messages": [
+    { "showFrom": "2026-12-14", "text": "Counting the days ♥" }
+  ]
+}
