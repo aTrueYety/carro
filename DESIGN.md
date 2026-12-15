@@ -1,6 +1,6 @@
 # Carro — Design
 
-An iPhone home/lock-screen widget that counts down to our next visit and shows a daily card (question of the day, or something I've planned for that date).
+An iPhone home-screen widget that counts down to our next visit and shows a daily card (question of the day, or something I've planned for that date).
 
 ## Architecture
 
@@ -44,7 +44,7 @@ GitHub secret gist:  data.json     ──fetch───────────�
 - Counts down to the next visit whose `start` is in the future; past visits are ignored.
 - Shows the visit title and today's card.
 - Refreshes on iOS's widget schedule; caches the last fetched `data.json` for offline use.
-- Sizes: small, medium, and lock screen (accessory).
+- Sizes: small and medium.
 
 ## Repo layout
 
@@ -67,4 +67,4 @@ loader/Carro.js    # installed on the phone
 
 1. She installs Scriptable from the App Store.
 2. Add `loader/Carro.js` as a script in Scriptable and set `DATA_URL` to the gist's raw URL.
-3. Add a Scriptable widget to the home/lock screen and select the script.
+3. Add a Scriptable widget to the home screen and select the script.

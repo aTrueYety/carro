@@ -96,6 +96,14 @@ function nextVisit(data, now) {
   return (data.visits ?? []).map((v) => ({ ...v, date: parseDate(v.start) })).filter((v) => v.date > now).sort((a, b) => a.date.getTime() - b.date.getTime())[0];
 }
 
+// src/config.ts
+var COLORS = {
+  top: "#ff8fa3",
+  bottom: "#c9184a",
+  text: "#ffffff",
+  dim: "#ffe5ec"
+};
+
 // src/countdown.ts
 var plural = (n, one, many) => n === 1 ? one : many;
 function countdown(visit, now) {
@@ -116,47 +124,6 @@ function countdown(visit, now) {
   if (days >= 1) return { kind: "count", big: String(days), unit: plural(days, "dag", "dager") };
   return { kind: "today" };
 }
-
-// src/render/accessory.ts
-function buildAccessory(family, visit, now) {
-  const w = new ListWidget();
-  const c = visit ? countdown(visit, now) : void 0;
-  const label = !c ? "snart" : c.kind === "today" ? "i dag" : `${c.big} ${c.unit}`;
-  if (family === "accessoryInline") {
-    w.addText(visit ? `\u2665 ${label} \xB7 ${visit.title}` : "\u2665 neste bes\xF8k snart");
-    return w;
-  }
-  if (family === "accessoryCircular") {
-    const s = w.addStack();
-    s.layoutVertically();
-    const top = s.addText(c?.kind === "count" ? c.big : "\u2665");
-    top.font = Font.boldRoundedSystemFont(20);
-    top.minimumScaleFactor = 0.5;
-    top.centerAlignText();
-    const bottom = s.addText(!c ? "snart" : c.kind === "today" ? "i dag" : c.unit);
-    bottom.font = Font.mediumRoundedSystemFont(10);
-    bottom.centerAlignText();
-    return w;
-  }
-  const title = w.addText(visit ? `\u2665 ${visit.title}` : "\u2665 Neste bes\xF8k");
-  title.font = Font.semiboldRoundedSystemFont(13);
-  if (visit && c?.kind === "today") {
-    const d = w.addDate(visit.date);
-    d.applyTimerStyle();
-    d.font = Font.boldRoundedSystemFont(20);
-  } else {
-    w.addText(label).font = Font.boldRoundedSystemFont(20);
-  }
-  return w;
-}
-
-// src/config.ts
-var COLORS = {
-  top: "#ff8fa3",
-  bottom: "#c9184a",
-  text: "#ffffff",
-  dim: "#ffe5ec"
-};
 
 // src/render/style.ts
 function addStyledText(stack, str, font, color = COLORS.text) {
@@ -246,13 +213,8 @@ async function build(opts, family) {
   }
   const visit = nextVisit(data, now);
   const card = todaysCard(data, now);
-  let w;
-  if (family.startsWith("accessory")) {
-    w = buildAccessory(family, visit, now);
-  } else {
-    const image = card?.image && family !== "small" ? await loadImage(card.image) : null;
-    w = buildHome(family, visit, card, image, now);
-  }
+  const image = card?.image && family !== "small" ? await loadImage(card.image) : null;
+  const w = buildHome(family, visit, card, image, now);
   w.refreshAfterDate = nextRefresh(now);
   return w;
 }
