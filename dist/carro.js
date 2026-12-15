@@ -98,7 +98,9 @@ async function loadImage(url) {
   const file = path(url);
   if (fm.fileExists(file)) return fm.readImage(file);
   try {
-    const img = await new Request(url).loadImage();
+    const req = new Request(url);
+    req.timeoutInterval = 10;
+    const img = await req.loadImage();
     fm.writeImage(file, img);
     return img;
   } catch {
@@ -265,6 +267,7 @@ async function build(opts, family) {
   } catch {
     const w2 = new ListWidget();
     w2.addText("Kunne ikke laste data \u2665");
+    w2.refreshAfterDate = nextRefresh(now);
     return w2;
   }
   const visit = nextVisit(data, now);

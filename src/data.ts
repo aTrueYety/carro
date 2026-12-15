@@ -24,7 +24,9 @@ export async function loadImage(url: string): Promise<Image | null> {
   const file = path(url);
   if (fm.fileExists(file)) return fm.readImage(file);
   try {
-    const img = await new Request(url).loadImage();
+    const req = new Request(url);
+    req.timeoutInterval = 10;
+    const img = await req.loadImage();
     fm.writeImage(file, img);
     return img;
   } catch {

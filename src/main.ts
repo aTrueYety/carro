@@ -17,6 +17,7 @@ async function build(opts: Options, family: string): Promise<ListWidget> {
   } catch {
     const w = new ListWidget();
     w.addText("Kunne ikke laste data ♥");
+    w.refreshAfterDate = nextRefresh(now);
     return w;
   }
 
