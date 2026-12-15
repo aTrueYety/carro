@@ -4,6 +4,7 @@
   "scripts": {
     "build": "esbuild src/main.ts --bundle --format=cjs --target=es2020 --outfile=dist/carro.js",
     "typecheck": "tsc",
+    "preview": "node preview/server.mjs",
     "check": "tsc && npm run build"
   },
   "devDependencies": {

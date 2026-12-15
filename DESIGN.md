@@ -53,12 +53,14 @@ DESIGN.md
 data.example.json  # example data (real data lives in a secret gist)
 src/               # widget source (TypeScript)
 dist/carro.js      # built bundle, committed (the loader fetches it)
+preview/           # local browser preview
 loader/Carro.js    # installed on the phone
 ```
 
 ## Development
 
 - `npm run check` — typecheck (`tsc`, Scriptable types from `@types/scriptable-ios`) and build.
+- `npm run preview` — local browser preview (`preview/`). It shims only the Scriptable APIs the widget uses; extend `preview/scriptable.js` when using new ones.
 - Commit `dist/carro.js` with every source change.
 
 ## Install

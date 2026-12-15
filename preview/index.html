@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Carro preview</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; min-height: 100vh; background: #23262d; color: #e8eaee; font: 14px/1.4 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 28px; }
+  button, input { font: inherit; color: inherit; color-scheme: dark; background: #343842; border: 1px solid #4a4f5c; border-radius: 6px; padding: 5px 10px; }
+  button { cursor: pointer; }
+  #source { margin-left: auto; color: #a5abb8; }
+  #error { white-space: pre-wrap; margin: 0 0 24px; padding: 12px; border-radius: 6px; background: #5c1f2b; }
+  main { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { margin-top: 8px; color: #a5abb8; font-size: 12px; }
+  .widget { position: relative; overflow: hidden; background: #1c1c1e; }
+  .w-root, .w-stack { display: flex; }
+  .w-stack { flex: none; }
+  .w-root { height: 100%; justify-content: center; }
+  .w-text { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; flex: none; font-family: -apple-system, system-ui, sans-serif; }
+  /* Room for descenders, without affecting layout. */
+  .w-text { padding-bottom: .15em; margin-bottom: -.15em; }
+  .w-rounded { font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; }
+</style>
+<header>
+  <button id="prev" aria-label="Previous day">◀</button>
+  <input id="when" type="datetime-local" aria-label="Simulated time">
+  <button id="next" aria-label="Next day">▶</button>
+  <button id="now">Now</button>
+  <span id="source"></span>
+</header>
+<pre id="error" role="alert" hidden></pre>
+<main></main>
+<script type="module">
+  import { mount, renderWidget } from "./scriptable.js";
+
+  // Point sizes on a 390×844 iPhone (12–14); other models differ slightly.
+  const FAMILIES = [
+    ["small", "Small", 158, 158, 22],
+    ["medium", "Medium", 338, 158, 22],
+  ];
+  const $ = id => document.getElementById(id);
+  const hosts = FAMILIES.map(([family, name, w, h, radius]) => {
+    const figure = document.createElement("figure");
+    const host = document.createElement("div");
+    host.className = "widget";
+    host.style.cssText = `width:${w}px;height:${h}px;border-radius:${radius}px`;
+    const caption = document.createElement("figcaption");
+    caption.textContent = name;
+    figure.append(host, caption);
+    document.querySelector("main").append(figure);
+    return [family, host];
+  });
+
+  // null = follow the real clock. Kept in the URL so reloads keep the date.
+  const param = new URLSearchParams(location.search).get("at");
+  let at = param && !isNaN(new Date(param)) ? new Date(param) : null;
+  const local = d => new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+
+  async function get(path) {
+    const res = await fetch(path);
+    const body = await res.text();
+    if (!res.ok) throw new Error(body);
+    return body;
+  }
+
+  let run = 0;
+  async function render() {
+    const id = ++run;
+    const now = at ?? new Date();
+    $("when").value = local(now);
+    history.replaceState(null, "", at ? `?at=${local(at)}` : location.pathname);
+    try {
+      const [code, data, source] = await Promise.all([get("/carro.js"), get("/data.json"), get("/source")]);
+      try { JSON.parse(data); } catch (e) { throw new Error(`${source}: ${e.message}`); }
+      const widgets = await Promise.all(hosts.map(([family]) => renderWidget(code, family, now)));
+      if (id !== run) return;
+      widgets.forEach((w, i) => mount(w, hosts[i][1], now));
+      $("source").textContent = `Data: ${source}`;
+      $("error").hidden = true;
+    } catch (e) {
+      if (id !== run) return;
+      $("error").textContent = e.message;
+      $("error").hidden = false;
+    }
+  }
+
+  function shift(days) {
+    const d = new Date(at ?? new Date());
+    d.setDate(d.getDate() + days);
+    at = d;
+    render();
+  }
+  $("prev").onclick = () => shift(-1);
+  $("next").onclick = () => shift(1);
+  $("now").onclick = () => { at = null; render(); };
+  $("when").onchange = e => { at = e.target.value ? new Date(e.target.value) : null; render(); };
+  new EventSource("/events").onmessage = () => location.reload();
+  setInterval(() => { if (!at) render(); }, 60_000);
+  render();
+</script>
+</html>
