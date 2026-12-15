@@ -49,17 +49,26 @@ function dayNumber(d) {
 }
 
 // src/calendar.ts
-function todaysCard(data, now) {
+function todaysEntry(data, now) {
   const key = dayKey(now);
-  const entry = (data.days ?? []).find((d) => d.date === key);
-  if (entry) return { label: entry.label ?? "I dag", text: entry.text, image: entry.image };
+  return (data.days ?? []).find((d) => d.date === key);
+}
+function todaysCard(data, now) {
+  const entry = todaysEntry(data, now);
+  if (entry && (entry.label || entry.text || entry.image)) {
+    return { label: entry.label ?? "I dag", text: entry.text, image: entry.image };
+  }
   const questions = data.questions ?? [];
   if (questions.length === 0) return void 0;
   return { label: "Dagens sp\xF8rsm\xE5l", text: questions[dayNumber(now) % questions.length] };
 }
 function todaysBackground(data, now) {
   const backgrounds = data.backgrounds ?? [];
-  return backgrounds[dayNumber(now) % backgrounds.length];
+  const wanted = todaysEntry(data, now)?.background;
+  const chosen = wanted && backgrounds.find((b) => b.image === wanted);
+  if (chosen) return chosen;
+  const cycle = backgrounds.filter((b) => b.cycle !== false);
+  return cycle[dayNumber(now) % cycle.length];
 }
 
 // src/storage.ts

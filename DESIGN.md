@@ -24,10 +24,13 @@ GitHub secret gist:  data.json, PNGs ─fetch───────────�
   ],
   "days": [
     { "date": "2027-03-10", "label": "Plan reveal", "text": "Day 1: bring comfortable shoes." },
-    { "date": "2027-02-14", "label": "Happy Valentine's", "image": "https://.../drawing.png" }
+    { "date": "2027-02-14", "label": "Happy Valentine's", "image": "https://.../drawing.png", "background": "hearts" }
   ],
   "questions": ["What's a small thing that made you happy this week?", "..."],
-  "backgrounds": [{ "image": "flower", "text": "#6b1230", "dim": "#8a3550" }]
+  "backgrounds": [
+    { "image": "flower", "text": "#6b1230", "dim": "#8a3550" },
+    { "image": "hearts", "text": "#ffffff", "dim": "#ffe5ec", "cycle": false }
+  ]
 }
 ```
 
@@ -42,8 +45,10 @@ GitHub secret gist:  data.json, PNGs ─fetch───────────�
 
 ## Backgrounds
 
-- The home-screen widget shows `backgrounds[daysSinceEpoch % backgrounds.length]`, one per day, cycling in order. Without one, or if it fails to load, it uses a plain gradient.
+- The home-screen widget shows one of `backgrounds` per day, cycling in order (by days since epoch). Without one, or if it fails to load, it uses a plain gradient.
 - `image` is a file name without its ending: `flower` loads `flower-small.png` or `flower-medium.png` from the folder of `data.json`. `text` and `dim` are the text colours that suit it.
+- `"cycle": false` keeps a background out of the cycle.
+- A `days` entry can pick the background for its date, in the cycle or not: `"background": "hearts"`. An entry with only a `date` and `background` keeps the question of the day. A name that is not in `backgrounds` is ignored.
 - Draw each one as `flower.svg` with `viewBox="0 0 364 170"`, next to `data.json`. `npm run render` makes both PNGs; small is the right-hand square. Keep the subject at the right and bottom, since text goes at the top left.
 - Over a background, the small widget leaves out the daily card.
 - Phones cache images by name, so give a changed drawing a new name.

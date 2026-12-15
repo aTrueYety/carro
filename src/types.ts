@@ -14,6 +14,8 @@ export interface DayEntry {
   text?: string;
   /** PNG URL, or the name of a file next to the data file. */
   image?: string;
+  /** `image` of the background to show instead of the cycling one. */
+  background?: string;
 }
 
 /** What the widget shows today: a dated entry or the question of the day. */
@@ -30,6 +32,8 @@ export interface Background {
   /** Text colours that suit it, as hex. */
   text?: string;
   dim?: string;
+  /** false = only shown on days that ask for it. */
+  cycle?: boolean;
 }
 
 export interface Data {
