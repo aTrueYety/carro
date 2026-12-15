@@ -57,6 +57,10 @@ function todaysCard(data, now) {
   if (questions.length === 0) return void 0;
   return { label: "Dagens sp\xF8rsm\xE5l", text: questions[dayNumber(now) % questions.length] };
 }
+function todaysBackground(data, now) {
+  const backgrounds = data.backgrounds ?? [];
+  return backgrounds[dayNumber(now) % backgrounds.length];
+}
 
 // src/storage.ts
 var fm = FileManager.local();
@@ -91,6 +95,9 @@ async function loadImage(url) {
   } catch {
     return null;
   }
+}
+function resolveUrl(name, dataUrl) {
+  return /^https?:/.test(name) ? name : dataUrl.replace(/[^/]*$/, "") + name;
 }
 function nextVisit(data, now) {
   return (data.visits ?? []).map((v) => ({ ...v, date: parseDate(v.start) })).filter((v) => v.date > now).sort((a, b) => a.date.getTime() - b.date.getTime())[0];
@@ -141,28 +148,29 @@ function gradient() {
 }
 
 // src/render/home.ts
-function addCountdown(stack, visit, now, bigSize) {
+function addCountdown(stack, visit, now, bigSize, colors) {
   if (!visit) {
-    addStyledText(stack, "Neste bes\xF8k", Font.boldRoundedSystemFont(bigSize * 0.45));
-    addStyledText(stack, "kommer snart \u2665", Font.mediumRoundedSystemFont(14), COLORS.dim);
+    addStyledText(stack, "Neste bes\xF8k", Font.boldRoundedSystemFont(bigSize * 0.45), colors.text);
+    addStyledText(stack, "kommer snart \u2665", Font.mediumRoundedSystemFont(14), colors.dim);
     return;
   }
   const c = countdown(visit, now);
-  addStyledText(stack, visit.title, Font.semiboldRoundedSystemFont(14), COLORS.dim).lineLimit = 1;
+  addStyledText(stack, visit.title, Font.semiboldRoundedSystemFont(14), colors.dim).lineLimit = 1;
   if (c.kind === "today") {
     const t = stack.addDate(visit.date);
     t.applyTimerStyle();
     t.font = Font.boldRoundedSystemFont(bigSize * 0.6);
-    t.textColor = new Color(COLORS.text);
+    t.textColor = new Color(colors.text);
     t.minimumScaleFactor = 0.5;
-    addStyledText(stack, "i dag", Font.mediumRoundedSystemFont(14), COLORS.dim);
+    t.lineLimit = 1;
+    addStyledText(stack, "i dag", Font.mediumRoundedSystemFont(14), colors.dim);
   } else {
-    addStyledText(stack, c.big, Font.boldRoundedSystemFont(bigSize)).lineLimit = 1;
-    addStyledText(stack, c.unit, Font.mediumRoundedSystemFont(14), COLORS.dim);
+    addStyledText(stack, c.big, Font.boldRoundedSystemFont(bigSize), colors.text).lineLimit = 1;
+    addStyledText(stack, c.unit, Font.mediumRoundedSystemFont(14), colors.dim).lineLimit = 1;
   }
 }
-function addCard(stack, card, image, size) {
-  addStyledText(stack, card.label, Font.semiboldRoundedSystemFont(11), COLORS.dim).lineLimit = 1;
+function addCard(stack, card, image, size, colors) {
+  addStyledText(stack, card.label, Font.semiboldRoundedSystemFont(11), colors.dim).lineLimit = 1;
   stack.addSpacer(4);
   if (image) {
     const i = stack.addImage(image);
@@ -170,15 +178,54 @@ function addCard(stack, card, image, size) {
     i.cornerRadius = 12;
     i.applyFillingContentMode();
   } else if (card.text) {
-    addStyledText(stack, card.text, Font.mediumRoundedSystemFont(15)).lineLimit = 5;
+    addStyledText(stack, card.text, Font.mediumRoundedSystemFont(15), colors.text).lineLimit = 5;
   }
 }
-function buildHome(family, visit, card, image, now) {
-  const w = new ListWidget();
-  w.backgroundGradient = gradient();
-  w.setPadding(14, 14, 14, 14);
+function addColumn(row, width) {
+  const column = row.addStack();
+  column.layoutVertically();
+  column.size = new Size(width, 0);
+  return column;
+}
+function addContentOverDrawing(w, family, visit, card, image, colors, now) {
+  const row = w.addStack();
+  row.topAlignContent();
+  const addLeft = (width, bigSize) => {
+    const column = addColumn(row, width);
+    const line = column.addStack();
+    const inner = line.addStack();
+    inner.layoutVertically();
+    addCountdown(inner, visit, now, bigSize, colors);
+    line.addSpacer();
+  };
   if (family === "small") {
-    addCountdown(w, visit, now, 44);
+    addLeft(84, 44);
+  } else {
+    addLeft(96, 54);
+    if (card) {
+      row.addSpacer(12);
+      const line = addColumn(row, 154).addStack();
+      const inner = line.addStack();
+      inner.layoutVertically();
+      addCard(inner, card, image, 100, colors);
+      line.addSpacer();
+    }
+  }
+  row.addSpacer();
+  w.addSpacer();
+}
+function buildHome(family, visit, card, image, backdrop, now) {
+  const w = new ListWidget();
+  w.setPadding(14, 14, 14, 14);
+  if (backdrop) {
+    w.backgroundImage = backdrop.image;
+    const colors = { text: backdrop.text ?? COLORS.text, dim: backdrop.dim ?? backdrop.text ?? COLORS.dim };
+    addContentOverDrawing(w, family, visit, card, image, colors, now);
+    return w;
+  }
+  w.backgroundGradient = gradient();
+  if (family === "small") {
+    addCountdown(w, visit, now, 44, COLORS);
     if (card?.text) {
       w.addSpacer();
       addStyledText(w, card.text, Font.regularRoundedSystemFont(12), COLORS.dim).lineLimit = 3;
@@ -189,12 +236,12 @@ function buildHome(family, visit, card, image, now) {
   row.centerAlignContent();
   const left = row.addStack();
   left.layoutVertically();
-  addCountdown(left, visit, now, 56);
+  addCountdown(left, visit, now, 56, COLORS);
   if (card) {
     row.addSpacer(12);
     const right = row.addStack();
     right.layoutVertically();
-    addCard(right, card, image, 100);
+    addCard(right, card, image, 100, COLORS);
   }
   row.addSpacer();
   return w;
@@ -213,8 +260,14 @@ async function build(opts, family) {
   }
   const visit = nextVisit(data, now);
   const card = todaysCard(data, now);
-  const image = card?.image && family !== "small" ? await loadImage(card.image) : null;
-  const w = buildHome(family, visit, card, image, now);
+  const load = async (name) => name ? loadImage(resolveUrl(name, opts.dataUrl)) : null;
+  const background = todaysBackground(data, now);
+  const size = family === "small" ? "small" : "medium";
+  const [image, backdrop] = await Promise.all([
+    load(size === "medium" ? card?.image : void 0),
+    load(background && `${background.image}-${size}.png`)
+  ]);
+  const w = buildHome(family, visit, card, image, backdrop ? { ...background, image: backdrop } : void 0, now);
   w.refreshAfterDate = nextRefresh(now);
   return w;
 }

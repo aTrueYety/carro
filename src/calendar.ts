@@ -1,5 +1,5 @@
 import { dayKey, dayNumber } from "./dates";
-import type { Card, Data } from "./types";
+import type { Background, Card, Data } from "./types";
 
 /** Today's dated entry if there is one, otherwise the question of the day. */
 export function todaysCard(data: Data, now: Date): Card | undefined {
@@ -10,4 +10,10 @@ export function todaysCard(data: Data, now: Date): Card | undefined {
   const questions = data.questions ?? [];
   if (questions.length === 0) return undefined;
   return { label: "Dagens spørsmål", text: questions[dayNumber(now) % questions.length] };
+}
+
+/** Today's background, cycling like the questions. */
+export function todaysBackground(data: Data, now: Date): Background | undefined {
+  const backgrounds = data.backgrounds ?? [];
+  return backgrounds[dayNumber(now) % backgrounds.length];
 }

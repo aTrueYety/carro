@@ -10,6 +10,7 @@ A [Scriptable](https://scriptable.app) iPhone widget that counts down to the nex
 npm install
 npm run check     # typecheck + build
 npm run preview   # render the widget locally at http://localhost:5180
+npm run render    # render background SVGs in ../data to PNGs
 ```
 
 The preview runs the code in `src/` against a browser stand-in for Scriptable, reloads when code or data change, and can simulate any date. It uses `../data/data.json` if it exists, otherwise `data.example.json`; pass another file with `npm run preview -- path/to/data.json`. Fonts and spacing are approximate, so check layout changes on a phone too.

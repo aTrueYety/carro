@@ -12,7 +12,7 @@ export interface DayEntry {
   /** Small heading, e.g. "Planen". */
   label?: string;
   text?: string;
-  /** PNG URL. */
+  /** PNG URL, or the name of a file next to the data file. */
   image?: string;
 }
 
@@ -23,11 +23,22 @@ export interface Card {
   image?: string;
 }
 
+/** A drawing behind the home-screen widget. */
+export interface Background {
+  /** File name next to the data file, without "-small.png" / "-medium.png". */
+  image: string;
+  /** Text colours that suit it, as hex. */
+  text?: string;
+  dim?: string;
+}
+
 export interface Data {
   visits?: Visit[];
   days?: DayEntry[];
   /** Fallback pool; one per day, cycling in order. */
   questions?: string[];
+  /** Home-screen backgrounds; one per day, cycling in order. */
+  backgrounds?: Background[];
 }
 
 export type Dated<T> = T & { date: Date };

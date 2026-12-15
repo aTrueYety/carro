@@ -32,6 +32,11 @@ export async function loadImage(url: string): Promise<Image | null> {
   }
 }
 
+/** Turns the name of a file next to the data file into its URL; full URLs are kept. */
+export function resolveUrl(name: string, dataUrl: string): string {
+  return /^https?:/.test(name) ? name : dataUrl.replace(/[^/]*$/, "") + name;
+}
+
 export function nextVisit(data: Data, now: Date): Dated<Visit> | undefined {
   return (data.visits ?? [])
     .map(v => ({ ...v, date: parseDate(v.start) }))

@@ -1,5 +1,5 @@
-import { todaysCard } from "./calendar";
-import { loadData, loadImage, nextVisit } from "./data";
+import { todaysBackground, todaysCard } from "./calendar";
+import { loadData, loadImage, nextVisit, resolveUrl } from "./data";
 import { nextRefresh } from "./dates";
 import { buildHome } from "./render/home";
 import type { Data } from "./types";
@@ -23,8 +23,14 @@ async function build(opts: Options, family: string): Promise<ListWidget> {
   const visit = nextVisit(data, now);
   const card = todaysCard(data, now);
 
-  const image = card?.image && family !== "small" ? await loadImage(card.image) : null;
-  const w = buildHome(family, visit, card, image, now);
+  const load = async (name: string | undefined) => (name ? loadImage(resolveUrl(name, opts.dataUrl)) : null);
+  const background = todaysBackground(data, now);
+  const size = family === "small" ? "small" : "medium";
+  const [image, backdrop] = await Promise.all([
+    load(size === "medium" ? card?.image : undefined),
+    load(background && `${background.image}-${size}.png`),
+  ]);
+  const w = buildHome(family, visit, card, image, backdrop ? { ...background, image: backdrop } : undefined, now);
   w.refreshAfterDate = nextRefresh(now);
   return w;
 }
