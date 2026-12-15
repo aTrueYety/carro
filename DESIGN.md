@@ -75,7 +75,7 @@ loader/Carro.js    # installed on the phone
 ## Development
 
 - `npm run check` — typecheck (`tsc`, Scriptable types from `@types/scriptable-ios`) and build.
-- `npm run preview` — local browser preview (`preview/`). It shims only the Scriptable APIs the widget uses; extend `preview/scriptable.js` when using new ones.
+- `npm run preview` — local browser preview (`preview/`), with a catalogue of all drawings at `/catalogue`. It shims only the Scriptable APIs the widget uses; extend `preview/scriptable.js` when using new ones.
 - `npm run render [-- folder]` — render the SVGs in `../data` (or `folder`) to PNGs there.
 - Commit `dist/carro.js` with every source change.
 

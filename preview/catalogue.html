@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Carro catalogue</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<header id="top">
+  <a class="button" href="/">Day preview</a>
+  <span id="count"></span>
+</header>
+<pre id="error" role="alert" hidden></pre>
+<div id="grid" class="grid"></div>
+<section id="detail" hidden>
+  <header>
+    <a class="button" href="#">All drawings</a>
+    <a class="button" id="prev" aria-label="Previous drawing">◀</a>
+    <a class="button" id="next" aria-label="Next drawing">▶</a>
+    <h1 class="name" id="name" style="font-size: inherit"></h1>
+    <p class="note" id="note"></p>
+  </header>
+  <img class="art" id="large">
+  <main></main>
+</section>
+<script type="module">
+  import { createHosts, get } from "./common.js";
+  import { mount, renderWidget } from "./scriptable.js";
+
+  const $ = id => document.getElementById(id);
+  const hosts = createHosts(document.querySelector("main"));
+  const title = name => name.replace(/^theme-/, "").replaceAll("-", " ");
+  let code, data, items;
+
+  function fail(e) {
+    $("error").textContent = e.message;
+    $("error").hidden = false;
+  }
+
+  /** Every background in data.json, in order, then drawings that are not listed there. */
+  function listItems(files) {
+    const listed = data.backgrounds ?? [];
+    const names = new Set(listed.map(b => b.image));
+    const unlisted = Object.keys(files).filter(n => !names.has(n)).map(image => ({ image }));
+    let turn = 0;
+    return [...listed, ...unlisted].map(background => {
+      const name = background.image;
+      const has = files[name] ?? [];
+      const notes = [
+        !names.has(name) ? "Not in data.json" : background.cycle === false ? "Not in the cycle" : `Cycle no. ${++turn}`,
+      ];
+      if (!has.length) notes.push("no image files");
+      else if (!has.includes("-small.png") || !has.includes("-medium.png")) notes.push("PNGs missing, run npm run render");
+      // The SVG stays sharp at any size; the widgets below it use the PNGs.
+      const src = has.includes(".svg") ? `/${name}.svg` : `/${name}-medium.png`;
+      return { name, background, src, note: notes.join(" · ") };
+    });
+  }
+
+  function drawGrid() {
+    $("count").textContent = `${items.length} drawings`;
+    $("grid").replaceChildren(...items.map(({ name, src, note }) => {
+      const a = document.createElement("a");
+      a.href = `#${name}`;
+      const img = document.createElement("img");
+      Object.assign(img, { className: "art", src, alt: "" });
+      const h = document.createElement("p");
+      Object.assign(h, { className: "name", textContent: title(name) });
+      const p = document.createElement("p");
+      Object.assign(p, { className: "note", textContent: note });
+      a.append(img, h, p);
+      return a;
+    }));
+  }
+
+  let run = 0;
+  let gridScroll = 0;
+  async function show() {
+    const id = ++run;
+    const index = items.findIndex(i => i.name === location.hash.slice(1));
+    const item = items[index];
+    if (item && $("detail").hidden) gridScroll = scrollY;
+    $("detail").hidden = !item;
+    $("grid").hidden = $("top").hidden = !!item;
+    $("error").hidden = true;
+    document.title = item ? `${title(item.name)} – Carro catalogue` : "Carro catalogue";
+    scrollTo(0, item ? 0 : gridScroll);
+    if (!item) return;
+
+    $("prev").href = `#${items.at(index - 1).name}`;
+    $("next").href = `#${items[(index + 1) % items.length].name}`;
+    $("name").textContent = title(item.name);
+    $("note").textContent = item.note;
+    Object.assign($("large"), { src: item.src, alt: title(item.name) });
+    // Today's widget, with this drawing as the only one to choose from.
+    const only = {
+      ...data,
+      days: (data.days ?? []).map(d => ({ ...d, background: undefined })),
+      backgrounds: [{ ...item.background, cycle: true }],
+    };
+    const now = new Date();
+    try {
+      const widgets = await Promise.all(hosts.map(([family]) => renderWidget(code, family, now, only)));
+      if (id === run) widgets.forEach((w, i) => mount(w, hosts[i][1], now));
+    } catch (e) {
+      if (id === run) fail(e);
+    }
+  }
+
+  addEventListener("keydown", e => {
+    if ($("detail").hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowLeft") $("prev").click();
+    else if (e.key === "ArrowRight") $("next").click();
+    else if (e.key === "Escape") location.hash = "";
+  });
+  new EventSource("/events").onmessage = () => location.reload();
+
+  try {
+    const [bundle, json, files] = await Promise.all([get("/carro.js"), get("/data.json"), get("/drawings.json")]);
+    code = bundle;
+    data = JSON.parse(json);
+    items = listItems(JSON.parse(files));
+    drawGrid();
+    addEventListener("hashchange", show);
+    show();
+  } catch (e) {
+    fail(e);
+  }
+</script>
+</html>

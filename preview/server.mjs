@@ -1,8 +1,8 @@
 // Local widget preview: `npm run preview [-- path/to/data.json]`.
 // Bundles src/ in memory on every render, so it never touches dist/.
-import { existsSync, readFileSync, watch } from "node:fs";
+import { existsSync, readFileSync, readdirSync, watch } from "node:fs";
 import { createServer } from "node:http";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
@@ -27,25 +27,42 @@ async function bundle() {
   return out.outputFiles[0].text;
 }
 
+/** Names of the drawings next to the data file, each with the files it has. */
+function drawings() {
+  const found = {};
+  for (const file of readdirSync(dirname(dataFile))) {
+    const [, name, kind] = file.match(/^([\w-]+?)(\.svg|-small\.png|-medium\.png)$/) ?? [];
+    if (name) (found[name] ??= []).push(kind);
+  }
+  return JSON.stringify(found);
+}
+
+const IMAGES = { ".png": "image/png", ".svg": "image/svg+xml" };
+const HTML = "text/html; charset=utf-8";
 const JS = "text/javascript; charset=utf-8";
 const routes = {
-  "/": ["text/html; charset=utf-8", () => readFileSync(join(here, "index.html"))],
+  "/": [HTML, () => readFileSync(join(here, "index.html"))],
+  "/catalogue": [HTML, () => readFileSync(join(here, "catalogue.html"))],
+  "/style.css": ["text/css; charset=utf-8", () => readFileSync(join(here, "style.css"))],
+  "/common.js": [JS, () => readFileSync(join(here, "common.js"))],
   "/scriptable.js": [JS, () => readFileSync(join(here, "scriptable.js"))],
   "/carro.js": [JS, bundle],
   "/data.json": ["application/json; charset=utf-8", () => readFileSync(dataFile)],
+  "/drawings.json": ["application/json; charset=utf-8", drawings],
   "/source": ["text/plain; charset=utf-8", () => basename(dataFile)],
 };
 
 const listeners = new Set();
 let timer;
+/** Reloads open pages once changes pause; `npm run render` writes files a fraction of a second apart. */
 function changed() {
   clearTimeout(timer);
-  timer = setTimeout(() => listeners.forEach(res => res.write("data: reload\n\n")), 100);
+  timer = setTimeout(() => listeners.forEach(res => res.write("data: reload\n\n")), 500);
 }
 watch(join(root, "src"), { recursive: true }, changed);
 watch(here, changed);
 // Watch the folder, since editors may replace the file rather than write to it.
-watch(dirname(dataFile), (_, name) => (name === basename(dataFile) || name?.endsWith(".png")) && changed());
+watch(dirname(dataFile), (_, name) => (name === basename(dataFile) || extname(name ?? "") in IMAGES) && changed());
 
 const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, "http://localhost");
@@ -57,8 +74,8 @@ const server = createServer(async (req, res) => {
     return;
   }
   // Images next to the data file, as in the gist.
-  const image = /^\/[\w-]+\.png$/.test(pathname) && join(dirname(dataFile), pathname);
-  const route = image && existsSync(image) ? ["image/png", () => readFileSync(image)] : routes[pathname];
+  const image = /^\/[\w-]+\.(png|svg)$/.test(pathname) && join(dirname(dataFile), pathname);
+  const route = image && existsSync(image) ? [IMAGES[extname(image)], () => readFileSync(image)] : routes[pathname];
   if (!route) return res.writeHead(404).end();
   try {
     const body = await route[1]();

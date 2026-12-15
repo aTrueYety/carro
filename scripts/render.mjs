@@ -25,7 +25,10 @@ for (const file of files) {
     const cropped = svg.replace(VIEW_BOX, `viewBox="${x} 0 ${width} 170" width="${width}" height="170"`);
     const png = new Resvg(cropped, { fitTo: { mode: "width", value: width * SCALE } }).render().asPng();
     const out = file.replace(/\.svg$/, `-${size}.png`);
-    writeFileSync(join(dir, out), png);
+    const path = join(dir, out);
+    // Leave unchanged files alone, so the preview does not reload for them.
+    if (existsSync(path) && readFileSync(path).equals(png)) continue;
+    writeFileSync(path, png);
     console.log(`${out}  ${Math.round(png.length / 1024)} kB`);
   }
 }

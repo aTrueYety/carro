@@ -79,8 +79,11 @@ class ListWidget extends Stack {
   isRoot = true;
 }
 
-/** Evaluates the bundle as the loader would, at a simulated time, and returns its widget. */
-export async function renderWidget(code, family, now) {
+/**
+ * Evaluates the bundle as the loader would, at a simulated time, and returns its widget.
+ * `data` replaces the contents of the data file.
+ */
+export async function renderWidget(code, family, now, data) {
   let widget;
   const files = new Map();
   const fm = {
@@ -96,6 +99,10 @@ export async function renderWidget(code, family, now) {
   class Request {
     constructor(url) { this.url = url; }
     async loadJSON() {
+      if (data) {
+        this.response = { statusCode: 200 };
+        return data;
+      }
       const res = await fetch(this.url);
       this.response = { statusCode: res.status };
       return res.json();
